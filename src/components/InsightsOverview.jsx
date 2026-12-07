@@ -12,8 +12,10 @@ import {
   Upload,
   Trash2,
 } from 'lucide-react';
+import { UI_TEXT } from '../i18n/translations';
 
 export default function InsightsOverview({
+  lang = 'id',
   honestyEntries,
   microJoys,
   savedArticles,
@@ -26,6 +28,7 @@ export default function InsightsOverview({
   onImportBackup,
   onResetAllData,
 }) {
+  const t = (UI_TEXT[lang] || UI_TEXT.id).insights;
   const [backupFeedback, setBackupFeedback] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const fileInputRef = useRef(null);
@@ -51,7 +54,7 @@ export default function InsightsOverview({
     a.download = `sanctuary-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setBackupFeedback('Cadangan JSON berhasil diunduh.');
+    setBackupFeedback(t.exportOk);
   };
 
   const handleFileChange = async (e) => {
@@ -64,13 +67,14 @@ export default function InsightsOverview({
         throw new Error('Invalid JSON');
       }
       onImportBackup?.(parsed);
-      setBackupFeedback('Data cadangan berhasil dipulihkan.');
+      setBackupFeedback(t.importOk);
     } catch {
-      setBackupFeedback('File cadangan tidak valid. Pastikan formatnya JSON.');
+      setBackupFeedback(t.importErr);
     } finally {
       e.target.value = '';
     }
   };
+
   const { stats, completedSessions } = gameState;
 
   const statItems = [
@@ -105,10 +109,10 @@ export default function InsightsOverview({
           }}
         >
           <Sparkles size={15} />
-          Joy &amp; Self-Love Sanctuary
+          {t.badge}
         </div>
         <h2 style={{ fontSize: '1.85rem', marginBottom: '10px', lineHeight: 1.3 }}>
-          Merawat diri dimulai dari keberanian untuk jujur pada diri sendiri.
+          {t.heroTitle}
         </h2>
         <p
           style={{
@@ -117,23 +121,21 @@ export default function InsightsOverview({
             marginBottom: '20px',
           }}
         >
-          Tidak ada target kesempurnaan di sini. Kamu bebas mengakui rasa
-          lelah, menikmati momen kecil yang melegakan, dan memilih ritme hidup
-          yang terasa lebih ringan.
+          {t.heroDesc}
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
           <button
             className="btn btn-primary"
             onClick={() => onNavigate('honesty')}
           >
-            Buka Ruang Jujur
+            {t.ctaHonesty}
             <ArrowRight size={16} />
           </button>
           <button
             className="btn btn-secondary"
             onClick={() => onNavigate('game')}
           >
-            Mainkan Game Pilihan
+            {t.ctaGame}
           </button>
         </div>
       </div>
@@ -146,7 +148,7 @@ export default function InsightsOverview({
             {honestyEntries.length}
           </span>
           <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-            Kartu Kejujuran Tersimpan
+            {t.statHonesty}
           </span>
         </div>
 
@@ -156,7 +158,7 @@ export default function InsightsOverview({
             {microJoys.length}
           </span>
           <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-            Momen Micro-Joy Tercatat
+            {t.statJoy}
           </span>
         </div>
 
@@ -166,7 +168,7 @@ export default function InsightsOverview({
             {savedArticles.length}
           </span>
           <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-            Artikel di Reading List
+            {t.statArticles}
           </span>
         </div>
 
@@ -176,7 +178,7 @@ export default function InsightsOverview({
             {reframes.length}
           </span>
           <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-            Catatan Reframing
+            {t.statReframes}
           </span>
         </div>
       </div>
@@ -195,12 +197,10 @@ export default function InsightsOverview({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Gamepad2 size={19} color="var(--accent-primary)" />
-            <h3 style={{ fontSize: '1.2rem' }}>
-              Perkembangan Indikator Diri
-            </h3>
+            <h3 style={{ fontSize: '1.2rem' }}>{t.progressTitle}</h3>
           </div>
           <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            Sesi game selesai: {completedSessions} · Istirahat: {restStats.sessions}x ({restStats.totalMinutes} mnt)
+            {t.sessionsDone}: {completedSessions} · {t.restDone}: {restStats.sessions}x ({restStats.totalMinutes} {t.minutesShort})
           </span>
         </div>
 
@@ -250,11 +250,10 @@ export default function InsightsOverview({
           onClick={() => onNavigate('matcher')}
         >
           <h4 style={{ fontSize: '1.05rem', marginBottom: '6px' }}>
-            Bingung mau ngapain?
+            {t.shortcutMatcherTitle}
           </h4>
           <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-            Cocokkan waktu luang &amp; energimu dengan aktivitas self-love yang
-            praktis.
+            {t.shortcutMatcherDesc}
           </p>
         </button>
 
@@ -264,10 +263,10 @@ export default function InsightsOverview({
           onClick={() => onNavigate('rest')}
         >
           <h4 style={{ fontSize: '1.05rem', marginBottom: '6px' }}>
-            Butuh jeda sebentar?
+            {t.shortcutRestTitle}
           </h4>
           <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-            Aktifkan Guilt-Free Rest Timer 5–15 menit tanpa target apa pun.
+            {t.shortcutRestDesc}
           </p>
         </button>
 
@@ -277,10 +276,10 @@ export default function InsightsOverview({
           onClick={() => onNavigate('comparison')}
         >
           <h4 style={{ fontSize: '1.05rem', marginBottom: '6px' }}>
-            Mulai membandingkan diri?
+            {t.shortcutCompareTitle}
           </h4>
           <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-            Cek rantai konsekuensinya &amp; kembali ke ritmemu sendiri ({comparisonHistory.length}x tercatat).
+            {t.shortcutCompareDesc} ({comparisonHistory.length}x)
           </p>
         </button>
 
@@ -290,11 +289,10 @@ export default function InsightsOverview({
           onClick={() => onNavigate('myths')}
         >
           <h4 style={{ fontSize: '1.05rem', marginBottom: '6px' }}>
-            Merasa self-love itu ribet?
+            {t.shortcutMythsTitle}
           </h4>
           <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-            Balik kartu Mitos vs. Realita untuk melihat perspektif yang lebih
-            membumi.
+            {t.shortcutMythsDesc}
           </p>
         </button>
       </div>
@@ -303,18 +301,16 @@ export default function InsightsOverview({
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Coffee size={18} color="var(--accent-sage)" />
-          <h3 style={{ fontSize: '1.15rem' }}>Cadangan &amp; Keamanan Data Lokal</h3>
+          <h3 style={{ fontSize: '1.15rem' }}>{t.backupTitle}</h3>
         </div>
         <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-          Semua catatanmu tersimpan di browser ini. Unduh cadangan secara
-          berkala agar jurnalmu aman jika berpindah perangkat atau membersihkan
-          cache.
+          {t.backupDesc}
         </p>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
           <button className="btn btn-secondary" onClick={handleExport}>
             <Download size={15} />
-            Ekspor Cadangan (.json)
+            {t.exportBtn}
           </button>
 
           <button
@@ -322,7 +318,7 @@ export default function InsightsOverview({
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload size={15} />
-            Impor Cadangan
+            {t.importBtn}
           </button>
           <input
             ref={fileInputRef}
@@ -339,7 +335,7 @@ export default function InsightsOverview({
               onClick={() => setConfirmReset(true)}
             >
               <Trash2 size={15} />
-              Reset Semua Data
+              {t.resetBtn}
             </button>
           ) : (
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -348,16 +344,16 @@ export default function InsightsOverview({
                 onClick={() => {
                   onResetAllData?.();
                   setConfirmReset(false);
-                  setBackupFeedback('Semua data lokal telah direset.');
+                  setBackupFeedback(t.resetOk);
                 }}
               >
-                Ya, Hapus Semua
+                {t.resetConfirm}
               </button>
               <button
                 className="btn btn-secondary"
                 onClick={() => setConfirmReset(false)}
               >
-                Batal
+                {t.cancel}
               </button>
             </div>
           )}

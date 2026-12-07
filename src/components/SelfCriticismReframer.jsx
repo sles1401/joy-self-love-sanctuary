@@ -58,12 +58,22 @@ const DEFAULT_ANGLES = {
 };
 
 const ANGLE_LABELS = [
-  { id: 'friend', label: 'Perspektif Sahabat' },
-  { id: 'facts', label: 'Fakta vs Asumsi' },
-  { id: 'capacity', label: 'Kapasitas Hari Ini' },
+  { id: 'friend', idLabel: 'Perspektif Sahabat', enLabel: 'Friend’s Perspective' },
+  { id: 'facts', idLabel: 'Fakta vs Asumsi', enLabel: 'Facts vs. Assumptions' },
+  { id: 'capacity', idLabel: 'Kapasitas Hari Ini', enLabel: 'Today’s Capacity' },
 ];
 
-export default function SelfCriticismReframer({ reframes, setReframes }) {
+const EN_DEFAULT_ANGLES = {
+  friend:
+    'If a close friend said something this harsh about themselves, I would remind them they are doing their best. I deserve that same kindness.',
+  facts:
+    'This feels heavy right now, and it is okay to feel disappointed. Still, this feeling is a moment—not a permanent verdict on my worth.',
+  capacity:
+    'Today I only need to move at the capacity I actually have right now—not finish everything at once.',
+};
+
+export default function SelfCriticismReframer({ lang = 'id', reframes, setReframes }) {
+  const isEn = lang === 'en';
   const [harshThought, setHarshThought] = useState('');
   const [kinderTruth, setKinderTruth] = useState('');
   const [selectedAngle, setSelectedAngle] = useState('friend');
@@ -73,7 +83,11 @@ export default function SelfCriticismReframer({ reframes, setReframes }) {
     const matched = REFRAME_PATTERNS.find((r) =>
       r.trigger.some((word) => lower.includes(word))
     );
-    const pool = matched ? matched.angles : DEFAULT_ANGLES;
+    const pool = isEn
+      ? EN_DEFAULT_ANGLES
+      : matched
+      ? matched.angles
+      : DEFAULT_ANGLES;
     setSelectedAngle(angleId);
     setKinderTruth(pool[angleId]);
   };
@@ -101,9 +115,9 @@ export default function SelfCriticismReframer({ reframes, setReframes }) {
           Self-Criticism Reframer
         </h2>
         <p style={{ color: 'var(--text-secondary)', maxWidth: '640px' }}>
-          Saat suara di kepala terdengar terlalu kejam, kita tidak perlu
-          menyangkal kenyataan—cukup menyusun ulang kalimatnya agar lebih jujur,
-          adil, dan bersahabat.
+          {isEn
+            ? 'When the voice in your head sounds too harsh, you don’t need to deny reality—just reframe it into something fairer, more honest, and kinder.'
+            : 'Saat suara di kepala terdengar terlalu kejam, kita tidak perlu menyangkal kenyataan—cukup menyusun ulang kalimatnya agar lebih jujur, adil, dan bersahabat.'}
         </p>
       </div>
 
@@ -121,12 +135,18 @@ export default function SelfCriticismReframer({ reframes, setReframes }) {
               fontSize: '0.94rem',
             }}
           >
-            1. Kalimat kritik diri yang muncul hari ini:
+            {isEn
+              ? '1. Harsh self-criticism that showed up today:'
+              : '1. Kalimat kritik diri yang muncul hari ini:'}
           </label>
           <textarea
             className="textarea privacy-sensitive"
             rows={3}
-            placeholder='Contoh: "Aku payah banget, kerjaan segini aja nggak selesai tepat waktu."'
+            placeholder={
+              isEn
+                ? 'Example: "I’m so incompetent, I couldn’t even finish this simple task on time."'
+                : 'Contoh: "Aku payah banget, kerjaan segini aja nggak selesai tepat waktu."'
+            }
             value={harshThought}
             onChange={(e) => setHarshThought(e.target.value)}
           />
@@ -151,7 +171,7 @@ export default function SelfCriticismReframer({ reframes, setReframes }) {
                 disabled={!harshThought.trim()}
               >
                 <Sparkles size={13} />
-                {a.label}
+                {isEn ? a.enLabel : a.idLabel}
               </button>
             ))}
           </div>
@@ -161,7 +181,7 @@ export default function SelfCriticismReframer({ reframes, setReframes }) {
             onClick={() => generateDraft(selectedAngle)}
             disabled={!harshThought.trim()}
           >
-            Susun Perspektif
+            {isEn ? 'Draft Perspective' : 'Susun Perspektif'}
           </button>
         </div>
 
@@ -174,12 +194,18 @@ export default function SelfCriticismReframer({ reframes, setReframes }) {
               fontSize: '0.94rem',
             }}
           >
-            2. Sudut pandang yang lebih jujur &amp; bersahabat:
+            {isEn
+              ? '2. A more honest & kinder perspective:'
+              : '2. Sudut pandang yang lebih jujur & bersahabat:'}
           </label>
           <textarea
             className="textarea privacy-sensitive"
             rows={3}
-            placeholder="Tulis ulang dengan nada yang lebih adil dan manusiawi..."
+            placeholder={
+              isEn
+                ? 'Rewrite with a fairer, more human tone...'
+                : 'Tulis ulang dengan nada yang lebih adil dan manusiawi...'
+            }
             value={kinderTruth}
             onChange={(e) => setKinderTruth(e.target.value)}
           />
@@ -192,17 +218,17 @@ export default function SelfCriticismReframer({ reframes, setReframes }) {
           disabled={!harshThought.trim() || !kinderTruth.trim()}
         >
           <RefreshCcw size={15} />
-          Simpan Catatan Reframing
+          {isEn ? 'Save Reframing Note' : 'Simpan Catatan Reframing'}
         </button>
       </form>
 
       <div className="card">
         <h3 style={{ fontSize: '1.15rem', marginBottom: '14px' }}>
-          Riwayat Reframing ({reframes.length})
+          {isEn ? 'Reframing History' : 'Riwayat Reframing'} ({reframes.length})
         </h3>
         {reframes.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-            Belum ada catatan reframing tersimpan.
+            {isEn ? 'No reframing notes saved yet.' : 'Belum ada catatan reframing tersimpan.'}
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>

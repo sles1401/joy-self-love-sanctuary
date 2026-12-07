@@ -68,11 +68,13 @@ function parseMarkdownBlocks(rawText, fallbackSummary) {
 }
 
 export default function ArticleHub({
+  lang = 'id',
   savedArticles,
   setSavedArticles,
   articleNotes,
   setArticleNotes,
 }) {
+  const isEn = lang === 'en';
   const [articles, setArticles] = useState(FALLBACK_ARTICLES);
   const [loading, setLoading] = useState(false);
   const [apiStatus, setApiStatus] = useState('loading'); // 'live' | 'fallback' | 'loading'
@@ -246,9 +248,9 @@ export default function ArticleHub({
             Article &amp; Perspective Hub
           </h2>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '640px' }}>
-            Bacaan ringan dan bermakna tentang kesehatan mental, kesadaran diri,
-            dan ritme hidup yang sehat—terhubung ke DEV.to API dengan data
-            cadangan lokal.
+            {isEn
+              ? 'Thoughtful reads on mental health, mindfulness, and healthy pacing—connected to the DEV.to API with local fallback articles.'
+              : 'Bacaan ringan dan bermakna tentang kesehatan mental, kesadaran diri, dan ritme hidup yang sehat—terhubung ke DEV.to API dengan data cadangan lokal.'}
           </p>
         </div>
 
@@ -267,9 +269,15 @@ export default function ArticleHub({
             }}
           >
             {apiStatus === 'loading'
-              ? 'Memuat API...'
+              ? isEn
+                ? 'Loading API...'
+                : 'Memuat API...'
               : apiStatus === 'live'
-              ? 'DEV.to API Aktif + Lokal'
+              ? isEn
+                ? 'DEV.to API Live + Local'
+                : 'DEV.to API Aktif + Lokal'
+              : isEn
+              ? 'Local Fallback Mode'
               : 'Mode Cadangan Lokal'}
           </span>
           <button
@@ -278,7 +286,7 @@ export default function ArticleHub({
             disabled={loading}
           >
             <RefreshCw size={15} />
-            Segarkan
+            {isEn ? 'Refresh' : 'Segarkan'}
           </button>
         </div>
       </div>
@@ -309,7 +317,11 @@ export default function ArticleHub({
               type="text"
               className="input"
               style={{ paddingLeft: '40px' }}
-              placeholder="Cari judul, kata kunci, atau penulis..."
+              placeholder={
+                isEn
+                  ? 'Search title, keyword, or author...'
+                  : 'Cari judul, kata kunci, atau penulis...'
+              }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -404,7 +416,7 @@ export default function ArticleHub({
                       }}
                     >
                       <Clock size={13} />
-                      {art.readingTime} menit baca
+                      {art.readingTime} {isEn ? 'min read' : 'menit baca'}
                     </span>
                   </div>
 
@@ -469,7 +481,7 @@ export default function ArticleHub({
                       onClick={() => openArticleReader(art)}
                     >
                       <BookOpen size={15} />
-                      Baca &amp; Refleksi
+                      {isEn ? 'Read & Reflect' : 'Baca & Refleksi'}
                     </button>
                     <button
                       className={`btn ${saved ? 'btn-sage' : 'btn-secondary'}`}
@@ -585,12 +597,18 @@ export default function ArticleHub({
                   marginBottom: '8px',
                 }}
               >
-                Catatan Refleksi Pribadi untuk Artikel Ini
+                {isEn
+                  ? 'Personal Reflection Note for This Article'
+                  : 'Catatan Refleksi Pribadi untuk Artikel Ini'}
               </label>
               <textarea
                 className="textarea"
                 rows={3}
-                placeholder="Apa satu kalimat atau ide yang paling relevan dengan kondisimu saat ini?"
+                placeholder={
+                  isEn
+                    ? 'What is one idea or sentence that resonates with you right now?'
+                    : 'Apa satu kalimat atau ide yang paling relevan dengan kondisimu saat ini?'
+                }
                 value={articleNotes[activeArticle.id] || ''}
                 onChange={(e) =>
                   handleNoteChange(activeArticle.id, e.target.value)

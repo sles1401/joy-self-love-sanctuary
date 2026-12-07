@@ -35,7 +35,15 @@ function playSoftBell() {
   }
 }
 
-export default function GuiltFreeRest({ restStats, setRestStats }) {
+const EN_REMINDERS = [
+  'Pausing without productivity targets is an essential part of caring for yourself.',
+  'You don’t have to prove anything to anyone while this timer is running.',
+  'Let your shoulders drop, unclench your jaw, and let your breath flow gently.',
+  'Rest is not falling behind—it is space for you to breathe freely.',
+];
+
+export default function GuiltFreeRest({ lang = 'id', restStats, setRestStats }) {
+  const isEn = lang === 'en';
   const [selectedSeconds, setSelectedSeconds] = useState(5 * 60);
   const [remaining, setRemaining] = useState(5 * 60);
   const [isRunning, setIsRunning] = useState(false);
@@ -101,18 +109,25 @@ export default function GuiltFreeRest({ restStats, setRestStats }) {
             Guilt-Free Rest / Cooldown Mode
           </h2>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '640px' }}>
-            Ambil jeda sebentar tanpa harus merasa bersalah. Tidak ada poin
-            produktivitas di sini—hanya ruang tenang untuk bernapas.
+            {isEn
+              ? 'Take a short break without guilt. No productivity points here—just quiet space to breathe.'
+              : 'Ambil jeda sebentar tanpa harus merasa bersalah. Tidak ada poin produktivitas di sini—hanya ruang tenang untuk bernapas.'}
           </p>
         </div>
 
         <button
           className="btn btn-secondary"
           onClick={() => setSoundEnabled(!soundEnabled)}
-          title="Lonceng lembut saat waktu istirahat selesai"
+          title="Soft bell when rest timer finishes"
         >
           {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-          {soundEnabled ? 'Lonceng Aktif' : 'Lonceng Senyap'}
+          {soundEnabled
+            ? isEn
+              ? 'Bell On'
+              : 'Lonceng Aktif'
+            : isEn
+            ? 'Bell Muted'
+            : 'Lonceng Senyap'}
         </button>
       </div>
 
@@ -165,9 +180,15 @@ export default function GuiltFreeRest({ restStats, setRestStats }) {
             }}
           >
             {isRunning
-              ? 'Tarik napas pelan...'
+              ? isEn
+                ? 'Breathe in slowly...'
+                : 'Tarik napas pelan...'
               : remaining === 0
-              ? 'Istirahat selesai'
+              ? isEn
+                ? 'Rest complete'
+                : 'Istirahat selesai'
+              : isEn
+              ? 'Ready to rest'
               : 'Siap beristirahat'}
           </span>
         </div>
@@ -180,7 +201,7 @@ export default function GuiltFreeRest({ restStats, setRestStats }) {
             fontStyle: 'italic',
           }}
         >
-          &ldquo;{GENTLE_REMINDERS[reminderIdx]}&rdquo;
+          &ldquo;{(isEn ? EN_REMINDERS : GENTLE_REMINDERS)[reminderIdx]}&rdquo;
         </p>
 
         <div style={{ display: 'flex', gap: '12px' }}>
@@ -192,7 +213,13 @@ export default function GuiltFreeRest({ restStats, setRestStats }) {
             }}
           >
             {isRunning ? <Pause size={16} /> : <Play size={16} />}
-            {isRunning ? 'Jeda' : 'Mulai Istirahat'}
+            {isRunning
+              ? isEn
+                ? 'Pause'
+                : 'Jeda'
+              : isEn
+              ? 'Start Rest'
+              : 'Mulai Istirahat'}
           </button>
           <button
             className="btn btn-secondary"
@@ -217,8 +244,9 @@ export default function GuiltFreeRest({ restStats, setRestStats }) {
           }}
         >
           <Coffee size={16} />
-          Sesi istirahat selesai: {restStats?.sessions || 0}x (
-          {restStats?.totalMinutes || 0} menit)
+          {isEn ? 'Rest sessions completed' : 'Sesi istirahat selesai'}:{' '}
+          {restStats?.sessions || 0}x ({restStats?.totalMinutes || 0}{' '}
+          {isEn ? 'min' : 'menit'})
         </div>
       </div>
     </div>

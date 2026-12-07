@@ -10,7 +10,8 @@ const JOY_CATEGORIES = [
   'Progres Kecil',
 ];
 
-export default function MicroJoyLog({ microJoys, setMicroJoys }) {
+export default function MicroJoyLog({ lang = 'id', microJoys, setMicroJoys }) {
+  const isEn = lang === 'en';
   const [text, setText] = useState('');
   const [category, setCategory] = useState(JOY_CATEGORIES[0]);
   const [filterCategory, setFilterCategory] = useState('all');
@@ -48,8 +49,9 @@ export default function MicroJoyLog({ microJoys, setMicroJoys }) {
           Micro-Joy &amp; Gratitude Log
         </h2>
         <p style={{ color: 'var(--text-secondary)', maxWidth: '640px' }}>
-          Tidak perlu menunggu pencapaian besar untuk merasa hangat. Catat
-          hal-hal kecil yang bikin kamu lega, tenang, atau tersenyum hari ini.
+          {isEn
+            ? 'You don’t need a huge milestone to feel warm inside. Capture small moments that brought calm, relief, or a smile today.'
+            : 'Tidak perlu menunggu pencapaian besar untuk merasa hangat. Catat hal-hal kecil yang bikin kamu lega, tenang, atau tersenyum hari ini.'}
         </p>
       </div>
 
@@ -74,7 +76,11 @@ export default function MicroJoyLog({ microJoys, setMicroJoys }) {
         <input
           type="text"
           className="input"
-          placeholder="Contoh: Cahaya matahari sore masuk lewat jendela kamar, atau teh hangat pertama pagi ini..."
+          placeholder={
+            isEn
+              ? 'Example: Warm afternoon sunlight by the window, or my first cup of tea...'
+              : 'Contoh: Cahaya matahari sore masuk lewat jendela kamar, atau teh hangat pertama pagi ini...'
+          }
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
@@ -86,7 +92,7 @@ export default function MicroJoyLog({ microJoys, setMicroJoys }) {
           disabled={!text.trim()}
         >
           <Plus size={16} />
-          Catat Momen Kecil
+          {isEn ? 'Log Small Moment' : 'Catat Momen Kecil'}
         </button>
       </form>
 
@@ -102,7 +108,7 @@ export default function MicroJoyLog({ microJoys, setMicroJoys }) {
           }}
         >
           <h3 style={{ fontSize: '1.15rem' }}>
-            Koleksi Momen Menyenangkan ({microJoys.length})
+            {isEn ? 'Joyful Moments Collection' : 'Koleksi Momen Menyenangkan'} ({microJoys.length})
           </h3>
           {microJoys.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>

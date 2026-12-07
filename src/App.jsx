@@ -16,9 +16,11 @@ import {
   Menu,
   X,
   GitBranch,
+  Globe,
 } from 'lucide-react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { INITIAL_GAME_STATS } from './data/scenarioGameData';
+import { UI_TEXT } from './i18n/translations';
 import InsightsOverview from './components/InsightsOverview';
 import HonestySpace from './components/HonestySpace';
 import ArticleHub from './components/ArticleHub';
@@ -30,37 +32,10 @@ import GuiltFreeRest from './components/GuiltFreeRest';
 import FlipCards from './components/FlipCards';
 import ComparisonConsequence from './components/ComparisonConsequence';
 
-const NAV_GROUPS = [
-  {
-    label: 'Ringkasan',
-    items: [
-      { id: 'insights', label: 'Personal Insights', icon: LayoutDashboard },
-    ],
-  },
-  {
-    label: 'Kejujuran & Perspektif',
-    items: [
-      { id: 'honesty', label: 'Ruang Jujur', icon: Heart },
-      { id: 'articles', label: 'Artikel & Perspektif', icon: BookOpen },
-      { id: 'reframer', label: 'Ubah Kritik Diri', icon: Feather },
-      { id: 'comparison', label: 'Comparison Ripple', icon: GitBranch },
-      { id: 'myths', label: 'Mitos vs Realita', icon: Layers },
-    ],
-  },
-  {
-    label: 'Bermain & Merawat Diri',
-    items: [
-      { id: 'game', label: 'Game: Memilih Diri', icon: Gamepad2 },
-      { id: 'matcher', label: 'Pencocok Aktivitas', icon: BatteryCharging },
-      { id: 'microjoy', label: 'Log Micro-Joy', icon: Sun },
-      { id: 'rest', label: 'Mode Istirahat', icon: Coffee },
-    ],
-  },
-];
-
 export default function App() {
   const [activeTab, setActiveTab] = useLocalStorage('sanctuary_active_tab', 'insights');
   const [theme, setTheme] = useLocalStorage('sanctuary_theme', 'light');
+  const [lang, setLang] = useLocalStorage('sanctuary_lang', 'id');
   const [privacyBlur, setPrivacyBlur] = useLocalStorage('sanctuary_privacy_blur', false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -83,6 +58,34 @@ export default function App() {
     completedSessions: 0,
     history: [],
   });
+
+  const t = UI_TEXT[lang] || UI_TEXT.id;
+
+  const navGroups = [
+    {
+      label: t.navGroups.overview,
+      items: [{ id: 'insights', label: t.nav.insights, icon: LayoutDashboard }],
+    },
+    {
+      label: t.navGroups.honesty,
+      items: [
+        { id: 'honesty', label: t.nav.honesty, icon: Heart },
+        { id: 'articles', label: t.nav.articles, icon: BookOpen },
+        { id: 'reframer', label: t.nav.reframer, icon: Feather },
+        { id: 'comparison', label: t.nav.comparison, icon: GitBranch },
+        { id: 'myths', label: t.nav.myths, icon: Layers },
+      ],
+    },
+    {
+      label: t.navGroups.play,
+      items: [
+        { id: 'game', label: t.nav.game, icon: Gamepad2 },
+        { id: 'matcher', label: t.nav.matcher, icon: BatteryCharging },
+        { id: 'microjoy', label: t.nav.microjoy, icon: Sun },
+        { id: 'rest', label: t.nav.rest, icon: Coffee },
+      ],
+    },
+  ];
 
   const handleImportBackup = (data) => {
     if (Array.isArray(data.honestyEntries)) setHonestyEntries(data.honestyEntries);
@@ -123,13 +126,17 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('lang', lang);
+  }, [lang]);
+
   const handleNavigate = (tabId) => {
     setActiveTab(tabId);
     setMobileMenuOpen(false);
   };
 
   const currentNavLabel =
-    NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === activeTab)?.label ||
+    navGroups.flatMap((g) => g.items).find((i) => i.id === activeTab)?.label ||
     'Sanctuary';
 
   return (
@@ -158,16 +165,16 @@ export default function App() {
             <button
               className="mobile-menu-btn"
               onClick={() => setMobileMenuOpen(false)}
-              aria-label="Tutup menu"
+              aria-label="Close menu"
             >
               <X size={18} />
             </button>
           </div>
-          <p className="brand-subtitle">Joy &amp; Self-Love Space</p>
+          <p className="brand-subtitle">{t.brandSubtitle}</p>
         </div>
 
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.label} className="nav-group">
               <span className="nav-group-label">{group.label}</span>
               {group.items.map((item) => {
@@ -191,7 +198,7 @@ export default function App() {
           className="card-soft"
           style={{ padding: '14px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}
         >
-          Semua jurnal &amp; progres tersimpan aman di browser perangkatmu.
+          {t.topbar.localNote}
         </div>
       </aside>
 
@@ -202,7 +209,7 @@ export default function App() {
             <button
               className="mobile-menu-btn"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label="Buka menu"
+              aria-label="Open menu"
             >
               <Menu size={18} />
             </button>
@@ -211,20 +218,32 @@ export default function App() {
 
           <div className="topbar-actions">
             <button
+              className="btn btn-secondary"
+              onClick={() => setLang(lang === 'id' ? 'en' : 'id')}
+              title="Switch Language (ID / EN)"
+              aria-label="Switch language"
+            >
+              <Globe size={15} />
+              <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>
+                {lang === 'id' ? 'ID' : 'EN'}
+              </span>
+            </button>
+
+            <button
               className={`btn ${privacyBlur ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setPrivacyBlur(!privacyBlur)}
-              title="Samarkan teks sensitif"
+              title="Blur sensitive text"
             >
               {privacyBlur ? <Eye size={16} /> : <EyeOff size={16} />}
               <span style={{ fontSize: '0.84rem' }}>
-                {privacyBlur ? 'Privasi Aktif' : 'Privasi'}
+                {privacyBlur ? t.topbar.privacyActive : t.topbar.privacy}
               </span>
             </button>
 
             <button
               className="btn btn-secondary"
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              aria-label="Ganti tema"
+              aria-label="Toggle theme"
             >
               {theme === 'light' ? <Moon size={16} /> : <SunMedium size={16} />}
             </button>
@@ -234,6 +253,7 @@ export default function App() {
         <main className="content-container">
           {activeTab === 'insights' && (
             <InsightsOverview
+              lang={lang}
               honestyEntries={honestyEntries}
               microJoys={microJoys}
               savedArticles={savedArticles}
@@ -249,6 +269,7 @@ export default function App() {
           )}
           {activeTab === 'honesty' && (
             <HonestySpace
+              lang={lang}
               honestyEntries={honestyEntries}
               setHonestyEntries={setHonestyEntries}
               privacyBlur={privacyBlur}
@@ -257,6 +278,7 @@ export default function App() {
           )}
           {activeTab === 'articles' && (
             <ArticleHub
+              lang={lang}
               savedArticles={savedArticles}
               setSavedArticles={setSavedArticles}
               articleNotes={articleNotes}
@@ -264,26 +286,27 @@ export default function App() {
             />
           )}
           {activeTab === 'game' && (
-            <ScenarioGame gameState={gameState} setGameState={setGameState} />
+            <ScenarioGame lang={lang} gameState={gameState} setGameState={setGameState} />
           )}
-          {activeTab === 'matcher' && <ActivityMatcher />}
+          {activeTab === 'matcher' && <ActivityMatcher lang={lang} />}
           {activeTab === 'reframer' && (
-            <SelfCriticismReframer reframes={reframes} setReframes={setReframes} />
+            <SelfCriticismReframer lang={lang} reframes={reframes} setReframes={setReframes} />
           )}
           {activeTab === 'comparison' && (
             <ComparisonConsequence
+              lang={lang}
               comparisonHistory={comparisonHistory}
               setComparisonHistory={setComparisonHistory}
               onNavigate={handleNavigate}
             />
           )}
           {activeTab === 'microjoy' && (
-            <MicroJoyLog microJoys={microJoys} setMicroJoys={setMicroJoys} />
+            <MicroJoyLog lang={lang} microJoys={microJoys} setMicroJoys={setMicroJoys} />
           )}
           {activeTab === 'rest' && (
-            <GuiltFreeRest restStats={restStats} setRestStats={setRestStats} />
+            <GuiltFreeRest lang={lang} restStats={restStats} setRestStats={setRestStats} />
           )}
-          {activeTab === 'myths' && <FlipCards />}
+          {activeTab === 'myths' && <FlipCards lang={lang} />}
         </main>
       </div>
     </div>

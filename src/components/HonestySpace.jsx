@@ -16,12 +16,77 @@ import {
   GROUNDED_VALIDATIONS,
 } from '../data/honestyData';
 
+const EN_MOOD_LABELS = {
+  lelah: 'Tired',
+  ragu: 'Doubtful',
+  overthinking: 'Overthinking',
+  'ingin-tenang': 'Need Calm',
+  'butuh-kejelasan': 'Need Clarity',
+};
+
+const EN_PROMPTS = {
+  p1: {
+    question: 'Which part of today actually drained you the most—that you haven’t admitted yet?',
+    hint: 'You don’t need a solution right now. Just name what feels heavy.',
+  },
+  p2: {
+    question: 'If you could drop one expectation from others today without guilt, which one would you let go?',
+    hint: 'Write honestly, even if it feels selfish.',
+  },
+  p3: {
+    question: 'When was the last time you rested without secretly counting what you still “should” be doing?',
+    hint: 'What makes it hard to truly pause?',
+  },
+  p4: {
+    question: 'What decision are you delaying because you’re afraid of disappointing someone?',
+    hint: 'What would you choose if no one were judging?',
+  },
+  p5: {
+    question: 'Whose voice sounds loudest in your head when you doubt yourself?',
+    hint: 'Is it truly your voice, or a standard you borrowed from outside?',
+  },
+  p6: {
+    question: 'What thought keeps looping in your head right now, even though it hasn’t happened?',
+    hint: 'Put it on the screen so your mind gets a little breathing room.',
+  },
+  p7: {
+    question: 'What are you trying desperately to control, even though it’s outside your reach?',
+    hint: 'How would it feel to only tend to what you can actually touch today?',
+  },
+  p8: {
+    question: 'What is one simple thing your body and mind need in the next 30 minutes?',
+    hint: 'It can be as simple as warm water, silence without your phone, or dropping your shoulders.',
+  },
+  p9: {
+    question: 'What feeling have you been covering up with busyness?',
+    hint: 'Sometimes staying busy is the neatest way to avoid loneliness or anxiety.',
+  },
+  p10: {
+    question: 'If you stopped pretending to be “fine” for five minutes, what honest sentence would you say?',
+    hint: 'Start with: "Honestly, I feel..."',
+  },
+  p11: {
+    question: 'What small desire do you often dismiss as “unrealistic” or “trivial”, even though it quietly brings you joy?',
+    hint: 'Admitting what you want is the first step to authentic self-care.',
+  },
+};
+
+const EN_VALIDATIONS = [
+  'Thank you for writing that down without censoring yourself. You don’t have to feel better right this second—admitting what feels heavy is already a relieving act of honesty.',
+  'What you feel makes sense. Being human comes with tiredness and confusion, and not every day has to look resilient.',
+  'Your words are safe here. Caring for yourself doesn’t mean forcing positive thoughts—it means giving your real feelings room to be heard.',
+  'You just did something we rarely allow ourselves: you stopped pretending to be strong. Take a slow breath; you’re allowed to rest from demands.',
+  'It’s okay if there are no neat answers today. Sometimes the simplest honesty—"this is heavy" or "I need a pause"—is enough to make your chest feel a little lighter.',
+];
+
 export default function HonestySpace({
+  lang = 'id',
   honestyEntries,
   setHonestyEntries,
   privacyBlur,
   setPrivacyBlur,
 }) {
+  const isEn = lang === 'en';
   const [selectedMood, setSelectedMood] = useState('all');
   const [promptIndex, setPromptIndex] = useState(0);
   const [noteText, setNoteText] = useState('');
@@ -38,6 +103,18 @@ export default function HonestySpace({
   const currentPrompt =
     filteredPrompts[promptIndex % filteredPrompts.length] || HONESTY_PROMPTS[0];
 
+  const getMoodLabel = (moodId) => {
+    if (isEn) return EN_MOOD_LABELS[moodId] || moodId;
+    return HONESTY_MOODS.find((m) => m.id === moodId)?.label || moodId;
+  };
+
+  const displayQuestion = isEn
+    ? EN_PROMPTS[currentPrompt.id]?.question || currentPrompt.question
+    : currentPrompt.question;
+  const displayHint = isEn
+    ? EN_PROMPTS[currentPrompt.id]?.hint || currentPrompt.hint
+    : currentPrompt.hint;
+
   const handleShufflePrompt = () => {
     if (filteredPrompts.length <= 1) return;
     let nextIdx = Math.floor(Math.random() * filteredPrompts.length);
@@ -53,8 +130,8 @@ export default function HonestySpace({
   };
 
   const pickValidation = () => {
-    const idx = Math.floor(Math.random() * GROUNDED_VALIDATIONS.length);
-    return GROUNDED_VALIDATIONS[idx];
+    const pool = isEn ? EN_VALIDATIONS : GROUNDED_VALIDATIONS;
+    return pool[Math.floor(Math.random() * pool.length)];
   };
 
   const handleSaveEntry = () => {
@@ -62,10 +139,8 @@ export default function HonestySpace({
     const newEntry = {
       id: Date.now().toString(),
       text: noteText.trim(),
-      prompt: currentPrompt.question,
-      mood:
-        HONESTY_MOODS.find((m) => m.id === currentPrompt.mood)?.label ||
-        'Jujur',
+      prompt: displayQuestion,
+      mood: getMoodLabel(currentPrompt.mood),
       createdAt: new Date().toISOString(),
     };
     setHonestyEntries([newEntry, ...honestyEntries]);
@@ -80,7 +155,9 @@ export default function HonestySpace({
       setIsBurning(false);
       setNoteText('');
       setValidationMsg(
-        'Catatanmu sudah dilepaskan perlahan. Kamu tidak harus terus memikul pikiran itu sendirian.'
+        isEn
+          ? 'Your note has been gently released. You don’t have to carry that thought alone.'
+          : 'Catatanmu sudah dilepaskan perlahan. Kamu tidak harus terus memikul pikiran itu sendirian.'
       );
     }, 1050);
   };
@@ -105,7 +182,6 @@ export default function HonestySpace({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Header & Privacy Toggle */}
       <div
         style={{
           display: 'flex',
@@ -117,25 +193,29 @@ export default function HonestySpace({
       >
         <div>
           <h2 style={{ fontSize: '1.75rem', marginBottom: '6px' }}>
-            Ruang &ldquo;Jujur Aja&rdquo;
+            {isEn ? 'Honesty Space ("Just Be Honest")' : 'Ruang "Jujur Aja"'}
           </h2>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '640px' }}>
-            Tempat aman untuk mengakui apa yang terasa berat, membingungkan,
-            atau keinginan yang selama ini kamu pendam—tanpa paksaan untuk
-            langsung berpikir positif.
+            {isEn
+              ? 'A safe space to admit what feels heavy, confusing, or unspoken—without any pressure to force positive thinking.'
+              : 'Tempat aman untuk mengakui apa yang terasa berat, membingungkan, atau keinginan yang selama ini kamu pendam—tanpa paksaan untuk langsung berpikir positif.'}
           </p>
         </div>
         <button
           className="btn btn-secondary"
           onClick={() => setPrivacyBlur(!privacyBlur)}
-          title="Samarkan teks sensitif di layar"
         >
           {privacyBlur ? <Eye size={17} /> : <EyeOff size={17} />}
-          {privacyBlur ? 'Tampilkan Teks' : 'Mode Privasi (Blur)'}
+          {privacyBlur
+            ? isEn
+              ? 'Show Text'
+              : 'Tampilkan Teks'
+            : isEn
+            ? 'Privacy Mode (Blur)'
+            : 'Mode Privasi (Blur)'}
         </button>
       </div>
 
-      {/* Mood Filter + Honesty Prompt Deck */}
       <div className="card">
         <div
           style={{
@@ -156,27 +236,22 @@ export default function HonestySpace({
               letterSpacing: '0.06em',
             }}
           >
-            Kartu Kejujuran Harian · Pilih Suasana Hati
+            {isEn
+              ? 'Daily Honesty Prompt Deck · Choose Your Mood'
+              : 'Kartu Kejujuran Harian · Pilih Suasana Hati'}
           </span>
           <button className="btn btn-secondary" onClick={handleShufflePrompt}>
             <Shuffle size={15} />
-            Acak Kartu
+            {isEn ? 'Shuffle Card' : 'Acak Kartu'}
           </button>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '8px',
-            marginBottom: '20px',
-          }}
-        >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
           <button
             className={`pill ${selectedMood === 'all' ? 'active' : ''}`}
             onClick={() => handleMoodChange('all')}
           >
-            Semua Suasana
+            {isEn ? 'All Moods' : 'Semua Suasana'}
           </button>
           {HONESTY_MOODS.map((m) => (
             <button
@@ -184,7 +259,7 @@ export default function HonestySpace({
               className={`pill ${selectedMood === m.id ? 'active' : ''}`}
               onClick={() => handleMoodChange(m.id)}
             >
-              {m.label}
+              {getMoodLabel(m.id)}
             </button>
           ))}
         </div>
@@ -205,46 +280,33 @@ export default function HonestySpace({
               color: 'var(--accent-primary)',
             }}
           >
-            {
-              HONESTY_MOODS.find((m) => m.id === currentPrompt.mood)?.label
-            }
+            {getMoodLabel(currentPrompt.mood)}
           </span>
           <h3 style={{ fontSize: '1.25rem', lineHeight: 1.45 }}>
-            {currentPrompt.question}
+            {displayQuestion}
           </h3>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-            {currentPrompt.hint}
+            {displayHint}
           </p>
         </div>
       </div>
 
-      {/* Unfiltered Honesty Card */}
       <div className={`card ${isBurning ? 'burning-note' : ''}`}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginBottom: '12px',
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <Sparkles size={18} color="var(--accent-primary)" />
           <h3 style={{ fontSize: '1.15rem' }}>Unfiltered Honesty Card</h3>
         </div>
-        <p
-          style={{
-            fontSize: '0.9rem',
-            color: 'var(--text-secondary)',
-            marginBottom: '14px',
-          }}
-        >
-          Tulis apa adanya. Tidak perlu rapi, tidak perlu bijak, tidak perlu
-          mencari hikmah.
+        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '14px' }}>
+          {isEn
+            ? 'Write as it is. It doesn’t need to be neat, wise, or positive.'
+            : 'Tulis apa adanya. Tidak perlu rapi, tidak perlu bijak, tidak perlu mencari hikmah.'}
         </p>
 
         <textarea
           className="textarea privacy-sensitive"
-          placeholder="Sebenarnya hari ini aku merasa..."
+          placeholder={
+            isEn ? 'Honestly, today I feel...' : 'Sebenarnya hari ini aku merasa...'
+          }
           value={noteText}
           onChange={(e) => setNoteText(e.target.value)}
           rows={5}
@@ -261,17 +323,16 @@ export default function HonestySpace({
           }}
         >
           <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            Tersimpan lokal di perangkatmu sendiri.
+            {isEn ? 'Stored locally on your device.' : 'Tersimpan lokal di perangkatmu sendiri.'}
           </span>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
             <button
               className="btn btn-secondary"
               onClick={handleBurnNote}
               disabled={!noteText.trim() || isBurning}
-              title="Lepaskan pikiran yang tidak ingin disimpan"
             >
               <Flame size={16} color="var(--accent-primary)" />
-              Lepaskan / Burn Note
+              {isEn ? 'Release / Burn Note' : 'Lepaskan / Burn Note'}
             </button>
             <button
               className="btn btn-primary"
@@ -279,7 +340,7 @@ export default function HonestySpace({
               disabled={!noteText.trim() || isBurning}
             >
               <BookmarkCheck size={16} />
-              Simpan ke Arsip Jujur
+              {isEn ? 'Save to Honesty Archive' : 'Simpan ke Arsip Jujur'}
             </button>
           </div>
         </div>
@@ -307,7 +368,6 @@ export default function HonestySpace({
         )}
       </div>
 
-      {/* Archive */}
       <div className="card">
         <div
           style={{
@@ -320,7 +380,7 @@ export default function HonestySpace({
           }}
         >
           <h3 style={{ fontSize: '1.15rem' }}>
-            Arsip Kejujuran ({honestyEntries.length})
+            {isEn ? 'Honesty Archive' : 'Arsip Kejujuran'} ({honestyEntries.length})
           </h3>
           {honestyEntries.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
@@ -339,7 +399,7 @@ export default function HonestySpace({
                   type="text"
                   className="input"
                   style={{ padding: '7px 12px 7px 30px', fontSize: '0.84rem', width: '190px' }}
-                  placeholder="Cari arsip..."
+                  placeholder={isEn ? 'Search archive...' : 'Cari arsip...'}
                   value={archiveSearch}
                   onChange={(e) => setArchiveSearch(e.target.value)}
                 />
@@ -350,12 +410,15 @@ export default function HonestySpace({
                 value={archiveMoodFilter}
                 onChange={(e) => setArchiveMoodFilter(e.target.value)}
               >
-                <option value="all">Semua Mood</option>
-                {HONESTY_MOODS.map((m) => (
-                  <option key={m.id} value={m.label}>
-                    {m.label}
-                  </option>
-                ))}
+                <option value="all">{isEn ? 'All Moods' : 'Semua Mood'}</option>
+                {HONESTY_MOODS.map((m) => {
+                  const lbl = getMoodLabel(m.id);
+                  return (
+                    <option key={m.id} value={lbl}>
+                      {lbl}
+                    </option>
+                  );
+                })}
               </select>
             </div>
           )}
@@ -363,12 +426,13 @@ export default function HonestySpace({
 
         {honestyEntries.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-            Belum ada catatan yang disimpan. Kamu bisa menyimpan pengakuanmu
-            atau melepaskannya lewat Burn Note.
+            {isEn
+              ? 'No saved notes yet. You can save your reflections or release them with Burn Note.'
+              : 'Belum ada catatan yang disimpan. Kamu bisa menyimpan pengakuanmu atau melepaskannya lewat Burn Note.'}
           </p>
         ) : filteredArchive.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-            Tidak ada catatan yang cocok dengan filter arsip.
+            {isEn ? 'No notes match your current filter.' : 'Tidak ada catatan yang cocok dengan filter arsip.'}
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -376,53 +440,32 @@ export default function HonestySpace({
               <div
                 key={entry.id}
                 className="card-soft"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                }}
+                style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span className="pill active" style={{ fontSize: '0.75rem' }}>
                       {entry.mood}
                     </span>
                     <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      {new Date(entry.createdAt).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
+                      {new Date(entry.createdAt).toLocaleDateString(
+                        isEn ? 'en-US' : 'id-ID',
+                        { day: 'numeric', month: 'short', year: 'numeric' }
+                      )}
                     </span>
                   </div>
                   <button
                     className="btn-ghost"
                     onClick={() => handleDeleteEntry(entry.id)}
-                    aria-label="Hapus catatan"
+                    aria-label="Delete note"
                   >
                     <Trash2 size={15} />
                   </button>
                 </div>
-                <p
-                  style={{
-                    fontSize: '0.82rem',
-                    color: 'var(--text-muted)',
-                    fontStyle: 'italic',
-                  }}
-                >
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
                   &ldquo;{entry.prompt}&rdquo;
                 </p>
-                <p
-                  className="privacy-sensitive"
-                  style={{ fontSize: '0.95rem', whiteSpace: 'pre-wrap' }}
-                >
+                <p className="privacy-sensitive" style={{ fontSize: '0.95rem', whiteSpace: 'pre-wrap' }}>
                   {entry.text}
                 </p>
               </div>

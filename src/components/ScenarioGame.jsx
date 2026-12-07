@@ -12,7 +12,8 @@ const STAT_META = [
 
 const clamp = (val) => Math.max(0, Math.min(100, val));
 
-export default function ScenarioGame({ gameState, setGameState }) {
+export default function ScenarioGame({ lang = 'id', gameState, setGameState }) {
+  const isEn = lang === 'en';
   const [selectedChoice, setSelectedChoice] = useState(null);
 
   const { currentIndex, stats, completedSessions, history } = gameState;
@@ -101,14 +102,14 @@ export default function ScenarioGame({ gameState, setGameState }) {
             The Joy of Choosing Yourself
           </h2>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '640px' }}>
-            Simulasi situasi sehari-hari. Lihat bagaimana kejujuran dan
-            keberpihakan pada diri sendiri memengaruhi energi, ketenangan, dan
-            rasa senangmu.
+            {isEn
+              ? 'Everyday life scenarios. See how honesty and siding with yourself affect your energy, calm, and sense of joy.'
+              : 'Simulasi situasi sehari-hari. Lihat bagaimana kejujuran dan keberpihakan pada diri sendiri memengaruhi energi, ketenangan, dan rasa senangmu.'}
           </p>
         </div>
         <button className="btn btn-secondary" onClick={handleRestart}>
           <RotateCcw size={15} />
-          Mulai Ulang Sesi
+          {isEn ? 'Restart Session' : 'Mulai Ulang Sesi'}
         </button>
       </div>
 
@@ -131,10 +132,10 @@ export default function ScenarioGame({ gameState, setGameState }) {
               letterSpacing: '0.06em',
             }}
           >
-            Indikator Diri Saat Ini
+            {isEn ? 'Current Self Indicators' : 'Indikator Diri Saat Ini'}
           </span>
           <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            Sesi selesai: {completedSessions}
+            {isEn ? 'Sessions completed' : 'Sesi selesai'}: {completedSessions}
           </span>
         </div>
 
@@ -192,7 +193,9 @@ export default function ScenarioGame({ gameState, setGameState }) {
             }}
           >
             <span className="pill active">
-              Situasi {currentIndex + 1} dari {SCENARIOS.length}
+              {isEn
+                ? `Scenario ${currentIndex + 1} of ${SCENARIOS.length}`
+                : `Situasi ${currentIndex + 1} dari ${SCENARIOS.length}`}
             </span>
           </div>
 
@@ -241,7 +244,7 @@ export default function ScenarioGame({ gameState, setGameState }) {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, color: 'var(--accent-sage)' }}>
                 <Sparkles size={16} />
-                Dampak Pilihanmu
+                {isEn ? 'Impact of Your Choice' : 'Dampak Pilihanmu'}
               </div>
               <p style={{ fontSize: '0.95rem', lineHeight: 1.65 }}>
                 {selectedChoice.narrative}
@@ -270,7 +273,11 @@ export default function ScenarioGame({ gameState, setGameState }) {
                 onClick={handleNext}
               >
                 {currentIndex + 1 === SCENARIOS.length
-                  ? 'Lihat Ringkasan Insight'
+                  ? isEn
+                    ? 'View Insight Summary'
+                    : 'Lihat Ringkasan Insight'
+                  : isEn
+                  ? 'Next Scenario'
                   : 'Situasi Berikutnya'}
                 <ArrowRight size={16} />
               </button>
@@ -281,7 +288,9 @@ export default function ScenarioGame({ gameState, setGameState }) {
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Compass size={22} color="var(--accent-primary)" />
-            <h3 style={{ fontSize: '1.4rem' }}>Ringkasan Insight Sesi Ini</h3>
+            <h3 style={{ fontSize: '1.4rem' }}>
+              {isEn ? 'Session Insight Summary' : 'Ringkasan Insight Sesi Ini'}
+            </h3>
           </div>
           <p style={{ fontSize: '1rem', lineHeight: 1.7 }}>
             {getSessionSummary()}
@@ -306,7 +315,7 @@ export default function ScenarioGame({ gameState, setGameState }) {
             onClick={handleRestart}
           >
             <RotateCcw size={16} />
-            Mainkan Lagi dengan Pilihan Berbeda
+            {isEn ? 'Play Again with Different Choices' : 'Mainkan Lagi dengan Pilihan Berbeda'}
           </button>
         </div>
       )}

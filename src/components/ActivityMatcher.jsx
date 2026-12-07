@@ -6,7 +6,11 @@ import {
   ACTIVITIES,
 } from '../data/activityMatcherData';
 
-export default function ActivityMatcher() {
+const EN_TIME = { '5m': '5 Minutes', '15m': '15 Minutes', '30m': '30 Minutes', free: 'Slow Time' };
+const EN_ENERGY = { low: 'Low Energy (Tired)', medium: 'Medium Energy', high: 'Fairly Fresh' };
+
+export default function ActivityMatcher({ lang = 'id' }) {
+  const isEn = lang === 'en';
   const [selectedTime, setSelectedTime] = useState('15m');
   const [selectedEnergy, setSelectedEnergy] = useState('low');
   const [highlightIdx, setHighlightIdx] = useState(0);
@@ -32,9 +36,9 @@ export default function ActivityMatcher() {
           Energy &amp; Time Activity Matcher
         </h2>
         <p style={{ color: 'var(--text-secondary)', maxWidth: '640px' }}>
-          Merawat diri tidak harus rumit. Pilih waktu luang dan tingkat
-          energimu saat ini, lalu temukan aktivitas ringan yang pas untuk
-          kondisimu.
+          {isEn
+            ? 'Self-care does not need to be complicated. Pick your available time and current energy level to find a fitting gentle activity.'
+            : 'Merawat diri tidak harus rumit. Pilih waktu luang dan tingkat energimu saat ini, lalu temukan aktivitas ringan yang pas untuk kondisimu.'}
         </p>
       </div>
 
@@ -50,7 +54,7 @@ export default function ActivityMatcher() {
             }}
           >
             <Clock size={17} color="var(--accent-primary)" />
-            Berapa lama waktu luangmu?
+            {isEn ? 'How much free time do you have?' : 'Berapa lama waktu luangmu?'}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             {TIME_OPTIONS.map((t) => (
@@ -62,7 +66,7 @@ export default function ActivityMatcher() {
                   setHighlightIdx(0);
                 }}
               >
-                {t.label}
+                {isEn ? EN_TIME[t.id] : t.label}
               </button>
             ))}
           </div>
@@ -79,7 +83,7 @@ export default function ActivityMatcher() {
             }}
           >
             <Battery size={17} color="var(--accent-sage)" />
-            Bagaimana tingkat energimu sekarang?
+            {isEn ? 'How is your energy level right now?' : 'Bagaimana tingkat energimu sekarang?'}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             {ENERGY_OPTIONS.map((e) => (
@@ -91,7 +95,7 @@ export default function ActivityMatcher() {
                   setHighlightIdx(0);
                 }}
               >
-                {e.label}
+                {isEn ? EN_ENERGY[e.id] : e.label}
               </button>
             ))}
           </div>
@@ -118,7 +122,7 @@ export default function ActivityMatcher() {
             }}
           >
             <span className="pill active">
-              <Sparkles size={13} /> Rekomendasi Utama · {featured.vibe}
+              <Sparkles size={13} /> {isEn ? 'Top Pick' : 'Rekomendasi Utama'} · {featured.vibe}
             </span>
             {pool.length > 1 && (
               <button
@@ -126,7 +130,7 @@ export default function ActivityMatcher() {
                 onClick={() => setHighlightIdx((prev) => prev + 1)}
               >
                 <Shuffle size={14} />
-                Ide Lainnya
+                {isEn ? 'Another Idea' : 'Ide Lainnya'}
               </button>
             )}
           </div>

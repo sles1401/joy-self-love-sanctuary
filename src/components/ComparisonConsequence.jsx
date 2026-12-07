@@ -24,10 +24,12 @@ const INDICATOR_META = [
 ];
 
 export default function ComparisonConsequence({
+  lang = 'id',
   comparisonHistory,
   setComparisonHistory,
   onNavigate,
 }) {
+  const isEn = lang === 'en';
   const [activeScenario, setActiveScenario] = useState(COMPARISON_SCENARIOS[0]);
   const [customInput, setCustomInput] = useState('');
   const [customIntensity, setCustomIntensity] = useState(70);
@@ -94,9 +96,9 @@ export default function ComparisonConsequence({
           The Comparison Ripple
         </h2>
         <p style={{ color: 'var(--text-secondary)', maxWidth: '680px' }}>
-          Membandingkan diri sering terasa otomatis, tapi selalu punya efek
-          berantai. Lihat konsekuensi nyatanya pada emosi, energi, dan
-          kesenanganmu—lalu pilih kembali ke jalurmu sendiri.
+          {isEn
+            ? 'Comparing yourself often feels automatic, yet it always creates a ripple effect. See its real impact on your emotions, energy, and joy—then choose to return to your own lane.'
+            : 'Membandingkan diri sering terasa otomatis, tapi selalu punya efek berantai. Lihat konsekuensi nyatanya pada emosi, energi, dan kesenanganmu—lalu pilih kembali ke jalurmu sendiri.'}
         </p>
       </div>
 
@@ -111,7 +113,9 @@ export default function ComparisonConsequence({
             letterSpacing: '0.06em',
           }}
         >
-          1. Pilih Skenario Sehari-hari atau Tulis Sendiri
+          {isEn
+            ? '1. Choose a Daily Scenario or Write Your Own'
+            : '1. Pilih Skenario Sehari-hari atau Tulis Sendiri'}
         </span>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -135,7 +139,11 @@ export default function ComparisonConsequence({
               type="text"
               className="input privacy-sensitive"
               style={{ flex: '1 1 280px' }}
-              placeholder="Atau tulis perbandingan yang sedang kamu rasakan sekarang..."
+              placeholder={
+                isEn
+                  ? 'Or write a comparison you are feeling right now...'
+                  : 'Atau tulis perbandingan yang sedang kamu rasakan sekarang...'
+              }
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
             />
@@ -145,7 +153,7 @@ export default function ComparisonConsequence({
               disabled={!customInput.trim()}
             >
               <GitBranch size={15} />
-              Lihat Efek Berantainya
+              {isEn ? 'See the Ripple Effect' : 'Lihat Efek Berantainya'}
             </button>
           </div>
 
@@ -193,7 +201,13 @@ export default function ComparisonConsequence({
               color: isBackInLane ? 'var(--accent-sage)' : 'var(--accent-primary)',
             }}
           >
-            {isBackInLane ? 'Status: Kembali ke Ritme Sendiri' : 'Status: Terjebak Perbandingan'}
+            {isBackInLane
+              ? isEn
+                ? 'Status: Back in Your Own Lane'
+                : 'Status: Kembali ke Ritme Sendiri'
+              : isEn
+              ? 'Status: Caught in Comparison'
+              : 'Status: Terjebak Perbandingan'}
           </span>
         </div>
 
@@ -357,7 +371,11 @@ export default function ComparisonConsequence({
             disabled={isBackInLane}
           >
             {isBackInLane ? <CheckCircle2 size={17} /> : <ArrowLeftCircle size={17} />}
-            {isBackInLane ? 'Sudah Kembali ke Jalurmu!' : 'Back to My Own Lane'}
+            {isBackInLane
+              ? isEn
+                ? 'Back in Your Own Lane!'
+                : 'Sudah Kembali ke Jalurmu!'
+              : 'Back to My Own Lane'}
           </button>
 
           {isBackInLane && (
@@ -395,7 +413,10 @@ export default function ComparisonConsequence({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Compass size={18} color="var(--accent-sage)" />
             <h3 style={{ fontSize: '1.15rem' }}>
-              Rekap Perjalanan Kembali ke Ritme Sendiri ({ownLaneCount}x)
+              {isEn
+                ? 'Return to Own-Lane Recap'
+                : 'Rekap Perjalanan Kembali ke Ritme Sendiri'}{' '}
+              ({ownLaneCount}x)
             </h3>
           </div>
         </div>
