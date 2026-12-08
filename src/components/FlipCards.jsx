@@ -20,13 +20,22 @@ export default function FlipCards({
   const [newMyth, setNewMyth] = useState('');
   const [newReality, setNewReality] = useState('');
   const [newCategory, setNewCategory] = useState('auto');
+  const [formError, setFormError] = useState('');
 
   const toggleCard = (id) => {
     setFlippedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const handleAutoReality = () => {
-    if (!newMyth.trim()) return;
+    if (!newMyth.trim()) {
+      setFormError(
+        isEn
+          ? 'Please write a myth or belief first before generating a reality perspective.'
+          : 'Tulis mitos atau anggapan yang ingin dibongkar terlebih dahulu ya.'
+      );
+      return;
+    }
+    setFormError('');
     const resolvedCat =
       newCategory === 'auto' ? detectMythCategory(newMyth) : newCategory;
     setNewReality(generateDynamicReality(newMyth, resolvedCat, lang));
@@ -34,7 +43,15 @@ export default function FlipCards({
 
   const handleAddCustomCard = (e) => {
     e.preventDefault();
-    if (!newMyth.trim()) return;
+    if (!newMyth.trim()) {
+      setFormError(
+        isEn
+          ? 'The myth field cannot be empty. Write one thought you want to challenge.'
+          : 'Kolom mitos tidak boleh kosong. Tulis satu anggapan yang ingin kamu bongkar.'
+      );
+      return;
+    }
+    setFormError('');
     const resolvedCat =
       newCategory === 'auto' ? detectMythCategory(newMyth) : newCategory;
     const realityText =
@@ -139,14 +156,20 @@ export default function FlipCards({
           <input
             type="text"
             className="input privacy-sensitive"
-            style={{ flex: '1 1 280px' }}
             placeholder={
               isEn
                 ? 'Write a myth or guilt belief (e.g. "If I rest today, I’m lazy")...'
                 : 'Tulis mitos atau anggapan yang bikin bersalah (cth: "Kalau istirahat hari ini, aku malas")...'
             }
             value={newMyth}
-            onChange={(e) => setNewMyth(e.target.value)}
+            onChange={(e) => {
+              setNewMyth(e.target.value);
+              if (formError) setFormError('');
+            }}
+            style={{
+              flex: '1 1 280px',
+              borderColor: formError ? 'var(--accent-primary)' : undefined,
+            }}
           />
           <select
             className="select"
@@ -182,19 +205,30 @@ export default function FlipCards({
             type="button"
             className="btn btn-secondary"
             onClick={handleAutoReality}
-            disabled={!newMyth.trim()}
           >
             {isEn ? 'Generate Reality' : 'Bantu Susun Realita'}
           </button>
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={!newMyth.trim()}
           >
             <Plus size={16} />
             {isEn ? 'Add Flip Card' : 'Buat Kartu'}
           </button>
         </div>
+
+        {formError && (
+          <p
+            role="alert"
+            style={{
+              fontSize: '0.86rem',
+              color: 'var(--accent-primary)',
+              fontWeight: 500,
+            }}
+          >
+            {formError}
+          </p>
+        )}
       </form>
 
       {/* Category Filter */}

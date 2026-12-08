@@ -16,10 +16,19 @@ export default function MicroJoyLog({ lang = 'id', microJoys, setMicroJoys }) {
   const [category, setCategory] = useState(JOY_CATEGORIES[0]);
   const [filterCategory, setFilterCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [formError, setFormError] = useState('');
 
   const handleAdd = (e) => {
     e.preventDefault();
-    if (!text.trim()) return;
+    if (!text.trim()) {
+      setFormError(
+        isEn
+          ? 'Please write at least one small moment before saving.'
+          : 'Tulis dulu satu momen kecil yang ingin kamu catat ya.'
+      );
+      return;
+    }
+    setFormError('');
     setMicroJoys([
       {
         id: Date.now().toString(),
@@ -82,14 +91,23 @@ export default function MicroJoyLog({ lang = 'id', microJoys, setMicroJoys }) {
               : 'Contoh: Cahaya matahari sore masuk lewat jendela kamar, atau teh hangat pertama pagi ini...'
           }
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            if (formError) setFormError('');
+          }}
+          style={{ borderColor: formError ? 'var(--accent-primary)' : undefined }}
         />
+
+        {formError && (
+          <p role="alert" style={{ fontSize: '0.86rem', color: 'var(--accent-primary)', fontWeight: 500 }}>
+            {formError}
+          </p>
+        )}
 
         <button
           type="submit"
           className="btn btn-primary"
           style={{ alignSelf: 'flex-end' }}
-          disabled={!text.trim()}
         >
           <Plus size={16} />
           {isEn ? 'Log Small Moment' : 'Catat Momen Kecil'}

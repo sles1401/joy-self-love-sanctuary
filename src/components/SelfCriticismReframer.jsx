@@ -77,8 +77,18 @@ export default function SelfCriticismReframer({ lang = 'id', reframes, setRefram
   const [harshThought, setHarshThought] = useState('');
   const [kinderTruth, setKinderTruth] = useState('');
   const [selectedAngle, setSelectedAngle] = useState('friend');
+  const [formError, setFormError] = useState('');
 
   const generateDraft = (angleId = selectedAngle) => {
+    if (!harshThought.trim()) {
+      setFormError(
+        isEn
+          ? 'Write the harsh self-criticism first before drafting a kinder perspective.'
+          : 'Tulis dulu kalimat kritik dirinya sebelum menyusun perspektif baru.'
+      );
+      return;
+    }
+    setFormError('');
     const lower = harshThought.toLowerCase();
     const matched = REFRAME_PATTERNS.find((r) =>
       r.trigger.some((word) => lower.includes(word))
@@ -94,7 +104,15 @@ export default function SelfCriticismReframer({ lang = 'id', reframes, setRefram
 
   const handleSave = (e) => {
     e.preventDefault();
-    if (!harshThought.trim() || !kinderTruth.trim()) return;
+    if (!harshThought.trim() || !kinderTruth.trim()) {
+      setFormError(
+        isEn
+          ? 'Both the self-criticism and the reframed perspective need to be filled in.'
+          : 'Kalimat kritik diri dan sudut pandang barunya sama-sama harus diisi ya.'
+      );
+      return;
+    }
+    setFormError('');
     setReframes([
       {
         id: Date.now().toString(),
@@ -148,7 +166,11 @@ export default function SelfCriticismReframer({ lang = 'id', reframes, setRefram
                 : 'Contoh: "Aku payah banget, kerjaan segini aja nggak selesai tepat waktu."'
             }
             value={harshThought}
-            onChange={(e) => setHarshThought(e.target.value)}
+            onChange={(e) => {
+              setHarshThought(e.target.value);
+              if (formError) setFormError('');
+            }}
+            style={{ borderColor: formError && !harshThought.trim() ? 'var(--accent-primary)' : undefined }}
           />
         </div>
 
@@ -168,7 +190,6 @@ export default function SelfCriticismReframer({ lang = 'id', reframes, setRefram
                 type="button"
                 className={`pill ${selectedAngle === a.id ? 'active' : ''}`}
                 onClick={() => generateDraft(a.id)}
-                disabled={!harshThought.trim()}
               >
                 <Sparkles size={13} />
                 {isEn ? a.enLabel : a.idLabel}
@@ -179,7 +200,6 @@ export default function SelfCriticismReframer({ lang = 'id', reframes, setRefram
             type="button"
             className="btn btn-secondary"
             onClick={() => generateDraft(selectedAngle)}
-            disabled={!harshThought.trim()}
           >
             {isEn ? 'Draft Perspective' : 'Susun Perspektif'}
           </button>
@@ -207,15 +227,24 @@ export default function SelfCriticismReframer({ lang = 'id', reframes, setRefram
                 : 'Tulis ulang dengan nada yang lebih adil dan manusiawi...'
             }
             value={kinderTruth}
-            onChange={(e) => setKinderTruth(e.target.value)}
+            onChange={(e) => {
+              setKinderTruth(e.target.value);
+              if (formError) setFormError('');
+            }}
+            style={{ borderColor: formError && !kinderTruth.trim() ? 'var(--accent-primary)' : undefined }}
           />
         </div>
+
+        {formError && (
+          <p role="alert" style={{ fontSize: '0.86rem', color: 'var(--accent-primary)', fontWeight: 500 }}>
+            {formError}
+          </p>
+        )}
 
         <button
           type="submit"
           className="btn btn-primary"
           style={{ alignSelf: 'flex-end' }}
-          disabled={!harshThought.trim() || !kinderTruth.trim()}
         >
           <RefreshCcw size={15} />
           {isEn ? 'Save Reframing Note' : 'Simpan Catatan Reframing'}

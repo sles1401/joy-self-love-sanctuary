@@ -91,6 +91,7 @@ export default function HonestySpace({
   const [promptIndex, setPromptIndex] = useState(0);
   const [noteText, setNoteText] = useState('');
   const [validationMsg, setValidationMsg] = useState('');
+  const [formError, setFormError] = useState('');
   const [isBurning, setIsBurning] = useState(false);
   const [archiveSearch, setArchiveSearch] = useState('');
   const [archiveMoodFilter, setArchiveMoodFilter] = useState('all');
@@ -135,7 +136,15 @@ export default function HonestySpace({
   };
 
   const handleSaveEntry = () => {
-    if (!noteText.trim()) return;
+    if (!noteText.trim()) {
+      setFormError(
+        isEn
+          ? 'Write at least a few words first before saving or releasing.'
+          : 'Tulis dulu sedikit isi pikiranmu sebelum menyimpan atau melepaskannya.'
+      );
+      return;
+    }
+    setFormError('');
     const newEntry = {
       id: Date.now().toString(),
       text: noteText.trim(),
@@ -149,7 +158,15 @@ export default function HonestySpace({
   };
 
   const handleBurnNote = () => {
-    if (!noteText.trim()) return;
+    if (!noteText.trim()) {
+      setFormError(
+        isEn
+          ? 'Write out what you want to release first.'
+          : 'Tulis dulu pikiran yang ingin kamu lepaskan.'
+      );
+      return;
+    }
+    setFormError('');
     setIsBurning(true);
     setTimeout(() => {
       setIsBurning(false);
@@ -308,9 +325,29 @@ export default function HonestySpace({
             isEn ? 'Honestly, today I feel...' : 'Sebenarnya hari ini aku merasa...'
           }
           value={noteText}
-          onChange={(e) => setNoteText(e.target.value)}
+          onChange={(e) => {
+            setNoteText(e.target.value);
+            if (formError) setFormError('');
+          }}
+          style={{
+            borderColor: formError ? 'var(--accent-primary)' : undefined,
+          }}
           rows={5}
         />
+
+        {formError && (
+          <p
+            role="alert"
+            style={{
+              fontSize: '0.86rem',
+              color: 'var(--accent-primary)',
+              fontWeight: 500,
+              marginTop: '8px',
+            }}
+          >
+            {formError}
+          </p>
+        )}
 
         <div
           style={{
@@ -329,7 +366,7 @@ export default function HonestySpace({
             <button
               className="btn btn-secondary"
               onClick={handleBurnNote}
-              disabled={!noteText.trim() || isBurning}
+              disabled={isBurning}
             >
               <Flame size={16} color="var(--accent-primary)" />
               {isEn ? 'Release / Burn Note' : 'Lepaskan / Burn Note'}
@@ -337,7 +374,7 @@ export default function HonestySpace({
             <button
               className="btn btn-primary"
               onClick={handleSaveEntry}
-              disabled={!noteText.trim() || isBurning}
+              disabled={isBurning}
             >
               <BookmarkCheck size={16} />
               {isEn ? 'Save to Honesty Archive' : 'Simpan ke Arsip Jujur'}

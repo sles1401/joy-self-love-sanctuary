@@ -36,16 +36,26 @@ export default function ComparisonConsequence({
   const [customTradeOff, setCustomTradeOff] = useState('');
   const [isBackInLane, setIsBackInLane] = useState(false);
   const [chosenActivity, setChosenActivity] = useState('');
+  const [formError, setFormError] = useState('');
 
   const selectPreset = (scenario) => {
     setActiveScenario(scenario);
     setIsBackInLane(false);
     setChosenActivity('');
+    setFormError('');
   };
 
   const handleAnalyzeCustom = (e) => {
     e.preventDefault();
-    if (!customInput.trim()) return;
+    if (!customInput.trim()) {
+      setFormError(
+        isEn
+          ? 'Please write the comparison you are feeling first.'
+          : 'Tulis dulu perbandingan yang sedang kamu rasakan sebelum melihat efeknya.'
+      );
+      return;
+    }
+    setFormError('');
     const customObj = buildCustomComparison(
       customInput,
       customIntensity,
@@ -138,24 +148,35 @@ export default function ComparisonConsequence({
             <input
               type="text"
               className="input privacy-sensitive"
-              style={{ flex: '1 1 280px' }}
+              style={{
+                flex: '1 1 280px',
+                borderColor: formError ? 'var(--accent-primary)' : undefined,
+              }}
               placeholder={
                 isEn
                   ? 'Or write a comparison you are feeling right now...'
                   : 'Atau tulis perbandingan yang sedang kamu rasakan sekarang...'
               }
               value={customInput}
-              onChange={(e) => setCustomInput(e.target.value)}
+              onChange={(e) => {
+                setCustomInput(e.target.value);
+                if (formError) setFormError('');
+              }}
             />
             <button
               type="submit"
               className="btn btn-secondary"
-              disabled={!customInput.trim()}
             >
               <GitBranch size={15} />
               {isEn ? 'See the Ripple Effect' : 'Lihat Efek Berantainya'}
             </button>
           </div>
+
+          {formError && (
+            <p role="alert" style={{ fontSize: '0.86rem', color: 'var(--accent-primary)', fontWeight: 500 }}>
+              {formError}
+            </p>
+          )}
 
           <div
             className="card-soft"
