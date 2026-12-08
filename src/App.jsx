@@ -48,6 +48,10 @@ export default function App() {
     'sanctuary_comparison_history',
     []
   );
+  const [customFlipCards, setCustomFlipCards] = useLocalStorage(
+    'sanctuary_custom_flip_cards',
+    []
+  );
   const [restStats, setRestStats] = useLocalStorage('sanctuary_rest_stats', {
     sessions: 0,
     totalMinutes: 0,
@@ -98,6 +102,9 @@ export default function App() {
     if (Array.isArray(data.comparisonHistory)) {
       setComparisonHistory(data.comparisonHistory);
     }
+    if (Array.isArray(data.customFlipCards)) {
+      setCustomFlipCards(data.customFlipCards);
+    }
     if (data.restStats && typeof data.restStats === 'object') {
       setRestStats(data.restStats);
     }
@@ -113,6 +120,7 @@ export default function App() {
     setMicroJoys([]);
     setReframes([]);
     setComparisonHistory([]);
+    setCustomFlipCards([]);
     setRestStats({ sessions: 0, totalMinutes: 0 });
     setGameState({
       currentIndex: 0,
@@ -260,6 +268,7 @@ export default function App() {
               articleNotes={articleNotes}
               reframes={reframes}
               comparisonHistory={comparisonHistory}
+              customFlipCards={customFlipCards}
               restStats={restStats}
               gameState={gameState}
               onNavigate={handleNavigate}
@@ -306,7 +315,13 @@ export default function App() {
           {activeTab === 'rest' && (
             <GuiltFreeRest lang={lang} restStats={restStats} setRestStats={setRestStats} />
           )}
-          {activeTab === 'myths' && <FlipCards lang={lang} />}
+          {activeTab === 'myths' && (
+            <FlipCards
+              lang={lang}
+              customFlipCards={customFlipCards}
+              setCustomFlipCards={setCustomFlipCards}
+            />
+          )}
         </main>
       </div>
     </div>

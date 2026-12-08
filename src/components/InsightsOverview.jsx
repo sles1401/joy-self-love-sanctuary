@@ -22,6 +22,7 @@ export default function InsightsOverview({
   articleNotes = {},
   reframes,
   comparisonHistory = [],
+  customFlipCards = [],
   restStats = { sessions: 0, totalMinutes: 0 },
   gameState,
   onNavigate,
@@ -42,6 +43,7 @@ export default function InsightsOverview({
       microJoys,
       reframes,
       comparisonHistory,
+      customFlipCards,
       restStats,
       gameState,
     };
